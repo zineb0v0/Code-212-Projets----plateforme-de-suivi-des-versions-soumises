@@ -7,7 +7,12 @@ pipeline {
             steps { checkout scm }
         }
         stage('Verify') {
-            steps { sh 'mvn -B clean verify' }
+            steps {
+                script {
+                    if (isUnix()) { sh 'mvn -B clean verify' }
+                    else { bat 'mvn -B clean verify' }
+                }
+            }
             post {
                 always {
                     junit allowEmptyResults: true,
