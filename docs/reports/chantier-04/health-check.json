@@ -1,0 +1,12 @@
+﻿{
+    "capturedAt":  "2026-12-30T21:05:57.7177545+01:00",
+    "request":  "GET http://127.0.0.1:18080/health",
+    "response":  {
+                     "status":  "UP",
+                     "version":  "V2",
+                     "imageDigest":  "sha256:7d1be2475c9f1117c371afea1b36fdd2250b53d36097dc974514c2aeb303ef7c",
+                     "imageReference":  "code212-projets@sha256:7d1be2475c9f1117c371afea1b36fdd2250b53d36097dc974514c2aeb303ef7c",
+                     "deploymentRevision":  "3",
+                     "processId":  24032
+                 }
+}
