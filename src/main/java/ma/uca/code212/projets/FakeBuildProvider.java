@@ -11,7 +11,7 @@ final class FakeBuildProvider {
         var server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         server.createContext("/builds/7", exchange -> {
             var body = ("{"
-                    + "\"commit\":\"" + "a".repeat(40) + "\","
+//                    + "\"commit\":\"" + "a".repeat(40) + "\","
                     + "\"buildNumber\":7,"
                     + "\"passed\":true"
                     + "}").getBytes(StandardCharsets.UTF_8);
