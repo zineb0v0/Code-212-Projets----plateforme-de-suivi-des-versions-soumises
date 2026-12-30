@@ -1,1 +1,0 @@
-ALTER TABLE submision ADD COLUMN label VARCHAR(20);
