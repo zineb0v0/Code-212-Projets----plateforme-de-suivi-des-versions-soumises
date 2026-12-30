@@ -1,18 +1,17 @@
 pipeline {
     agent any
     options { skipDefaultCheckout() }
+    parameters {
+        string(name: 'CANDIDATE_DIGEST', defaultValue: '',
+               description: 'Digest to promote. Empty: the image built by this run.')
+    }
 
     stages {
         stage('Checkout') {
             steps { checkout scm }
         }
         stage('Verify') {
-            steps {
-                script {
-                    if (isUnix()) { sh 'mvn -B clean verify' }
-                    else { bat 'mvn -B clean verify' }
-                }
-            }
+            steps { bat 'mvn -B clean verify' }
             post {
                 always {
                     junit allowEmptyResults: true,
@@ -20,8 +19,20 @@ pipeline {
                 }
             }
         }
+        stage('Image') {
+            steps { powershell './ci/image.ps1' }
+        }
+        stage('Check digest') {
+            steps { powershell './ci/verify.ps1' }
+        }
         stage('Delivery (placeholder)') {
-            steps { echo 'Reached only if verification passed' }
+            steps { echo 'Promotion allowed' }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts allowEmptyArchive: true,
+                             artifacts: 'target/provenance.json, target/bom.json'
         }
     }
 }
