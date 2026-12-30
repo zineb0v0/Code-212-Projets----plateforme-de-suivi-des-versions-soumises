@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code212-projets
+  namespace: testing
+  labels:
+    app: code212-projets
+    version: v2
+  annotations:
+    code212.io/mode: local-process-simulation
+    code212.io/digest-kind: simulated
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code212-projets
+  template:
+    metadata:
+      labels:
+        app: code212-projets
+        version: v2
+    spec:
+      containers:
+        - name: code212-projets
+          image: code212-projets@sha256:7d1be2475c9f1117c371afea1b36fdd2250b53d36097dc974514c2aeb303ef7c
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: APP_VERSION
+              value: "V2"
+            - name: APP_IMAGE_DIGEST
+              value: "sha256:7d1be2475c9f1117c371afea1b36fdd2250b53d36097dc974514c2aeb303ef7c"
+            - name: APP_IMAGE_REFERENCE
+              value: "code212-projets@sha256:7d1be2475c9f1117c371afea1b36fdd2250b53d36097dc974514c2aeb303ef7c"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 5
