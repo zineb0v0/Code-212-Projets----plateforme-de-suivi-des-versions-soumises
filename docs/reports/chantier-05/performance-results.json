@@ -1,0 +1,103 @@
+﻿{
+    "runId":  "20261231120654-a782b343",
+    "executionMode":  "SIMULATION DU DÃ‰PLOIEMENT PROGRESSIF â€” DEUX CONTENEURS LOCAUX",
+    "sourceRevision":  "f835a7062929-dirty",
+    "image":  "code212-projets-performance:c05-20261231120654-a782b343",
+    "configuration":  {
+                          "requestCount":  120,
+                          "minimumRequests":  120,
+                          "concurrency":  6,
+                          "observationDurationSeconds":  10,
+                          "requestTimeoutSeconds":  3,
+                          "maximumP95LatencyMillis":  250,
+                          "stable":  {
+                                         "version":  "stable",
+                                         "responseDelayMillis":  0
+                                     },
+                          "degraded":  {
+                                           "version":  "degraded",
+                                           "responseDelayMillis":  350
+                                       },
+                          "thresholdRationale":  "Local lab gate for the lightweight /health route: 250 ms is the documented maximum response latency for this exercise. The candidate injects 350 ms into every response so a degraded build crosses the gate with margin; this is not a production SLO."
+                      },
+    "runs":  [
+                 {
+                     "metrics":  {
+                                     "version":  "stable",
+                                     "revision":  "f835a7062929-dirty",
+                                     "totalRequests":  120,
+                                     "successfulRequests":  120,
+                                     "errors":  0,
+                                     "errorRate":  0.0,
+                                     "meanLatencyMillis":  23.5269975,
+                                     "p95LatencyMillis":  19.3909,
+                                     "observationDurationMillis":  10000
+                                 },
+                     "decision":  {
+                                      "version":  "stable",
+                                      "revision":  "f835a7062929-dirty",
+                                      "metric":  "p95LatencyMillis",
+                                      "observedValueMillis":  19.3909,
+                                      "thresholdMillis":  250.0,
+                                      "totalRequests":  120,
+                                      "successfulRequests":  120,
+                                      "errors":  0,
+                                      "errorRate":  0.0,
+                                      "meanLatencyMillis":  23.5269975,
+                                      "p95LatencyMillis":  19.3909,
+                                      "observationDurationMillis":  10000,
+                                      "minimumRequests":  120,
+                                      "requiredObservationDurationMillis":  10000,
+                                      "decision":  "ACCEPTED",
+                                      "timestamp":  "2026-12-31T11:07:12.113470300Z"
+                                  }
+                 },
+                 {
+                     "metrics":  {
+                                     "version":  "degraded",
+                                     "revision":  "f835a7062929-dirty",
+                                     "totalRequests":  120,
+                                     "successfulRequests":  120,
+                                     "errors":  0,
+                                     "errorRate":  0.0,
+                                     "meanLatencyMillis":  374.3825625,
+                                     "p95LatencyMillis":  402.8313,
+                                     "observationDurationMillis":  10000
+                                 },
+                     "decision":  {
+                                      "version":  "degraded",
+                                      "revision":  "f835a7062929-dirty",
+                                      "metric":  "p95LatencyMillis",
+                                      "observedValueMillis":  402.8313,
+                                      "thresholdMillis":  250.0,
+                                      "totalRequests":  120,
+                                      "successfulRequests":  120,
+                                      "errors":  0,
+                                      "errorRate":  0.0,
+                                      "meanLatencyMillis":  374.3825625,
+                                      "p95LatencyMillis":  402.8313,
+                                      "observationDurationMillis":  10000,
+                                      "minimumRequests":  120,
+                                      "requiredObservationDurationMillis":  10000,
+                                      "decision":  "REJECTED",
+                                      "timestamp":  "2026-12-31T11:07:26.447071500Z"
+                                  }
+                 }
+             ],
+    "stableAvailabilityAfterRejection":  {
+                                             "timestamp":  "2026-12-31T12:07:27.6584179+01:00",
+                                             "endpoint":  "http://127.0.0.1:57745/health",
+                                             "accessibleAfterCandidateRejection":  true,
+                                             "response":  {
+                                                              "status":  "UP",
+                                                              "version":  "stable",
+                                                              "variant":  "stable",
+                                                              "responseDelayMillis":  0,
+                                                              "imageDigest":  "unreported",
+                                                              "imageReference":  "unreported",
+                                                              "deploymentRevision":  "f835a7062929-dirty",
+                                                              "processId":  1
+                                                          }
+                                         },
+    "completedAt":  "2026-12-31T12:07:27.6735609+01:00"
+}

@@ -1,0 +1,49 @@
+pipeline {
+    agent { label 'windows-powershell' }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        TESTCONTAINERS_RYUK_DISABLED = 'true'
+    }
+
+    stages {
+        stage('Vérifier les outils et Docker') {
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\verify-performance-environment.ps1'
+            }
+        }
+
+        stage('Compiler et exécuter les tests') {
+            steps {
+                echo 'Compilation Java 17 et tests Maven; le scénario de promotion attendu est stable ACCEPTED puis degraded REJECTED.'
+                bat 'mvn -B clean verify'
+            }
+        }
+
+        stage('Construire et mesurer les conteneurs locaux') {
+            steps {
+                echo 'Simulation du déploiement progressif avec deux conteneurs locaux distincts.'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\performance.ps1'
+            }
+        }
+
+        stage('Confirmer le nettoyage des conteneurs C05') {
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\verify-c05-cleanup.ps1'
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts allowEmptyArchive: true,
+                artifacts: 'docs/reports/chantier-05/performance-results.json, docs/reports/chantier-05/performance-comparison.csv, docs/reports/chantier-05/decision-log.jsonl, docs/reports/chantier-05/execution.log, docs/reports/chantier-05/observed-results.md, docs/reports/chantier-05/configuration.json',
+                fingerprint: true
+            echo 'Chantier 05 reports the local two-container simulation; it does not claim an Argo Rollouts deployment.'
+        }
+    }
+}

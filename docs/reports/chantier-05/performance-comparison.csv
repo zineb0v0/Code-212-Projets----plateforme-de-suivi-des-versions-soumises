@@ -1,0 +1,3 @@
+﻿"version","revision","totalRequests","successfulRequests","errors","errorRate","meanLatencyMillis","p95LatencyMillis","thresholdMillis","observationDurationMillis","decision"
+"stable","f835a7062929-dirty","120","120","0","0,0","23,5269975","19,3909","250,0","10000","ACCEPTED"
+"degraded","f835a7062929-dirty","120","120","0","0,0","374,3825625","402,8313","250,0","10000","REJECTED"

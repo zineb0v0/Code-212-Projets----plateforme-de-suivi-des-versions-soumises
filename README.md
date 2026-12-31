@@ -62,3 +62,21 @@ Pour les captures, ouvrir le build Jenkins terminé et prendre des captures rée
 ## Limites d’exécution relevées
 
 La simulation ne nécessite ni Kubernetes ni Argo CD. La disponibilité de Docker seule ne suffit pas à exécuter les étapes d’image : si Docker Hub ou le registre local n’est pas joignable, aucun digest de registre C03 ne peut être attesté. Dans ce cas, les identifiants synthétiques des manifests permettent uniquement de démontrer la logique désiré/actuel, les révisions, le rollback et la santé HTTP locale.
+
+## Chantier 05 — Bloquer une version dégradée
+
+Le même serveur Java peut être lancé en variante `stable` ou `degraded` avec `APP_VERSION`/`APP_VARIANT`. `APP_RESPONSE_DELAY_MS` (0 par défaut) ajoute un délai à la réponse `GET /health`; l’endpoint continue à répondre `UP`. Le code applicatif reste commun aux deux variantes.
+
+`ci/performance-config.json` configure 120 requêtes `GET /health` par variante, une concurrence de 6, une fenêtre de 10 secondes, au moins 120 requêtes observées, un timeout de requête de 3 secondes et un P95 maximal de 250 ms. Le seuil est un garde-fou explicite pour cet exercice local, pas un SLO de production; la variante dégradée injecte 350 ms pour traverser ce seuil avec marge. L’évaluateur retourne `INSUFFICIENT_DATA` tant que la durée ou le minimum de requêtes manque, rejette tout taux d’erreur non nul et utilise le P95 comme métrique de latence principale.
+
+Après `mvn -B clean verify`, le scénario local se lance avec :
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\ci\performance.ps1
+```
+
+Il construit une image locale depuis le `Dockerfile` existant, démarre deux conteneurs distincts sur des ports hôtes attribués dynamiquement, applique la même charge aux deux, attend `ACCEPTED` pour stable et `REJECTED` pour degraded, vérifie que stable répond toujours, puis supprime uniquement ses conteneurs étiquetés C05. Le rapport qualifie cette exécution de **SIMULATION DU DÉPLOIEMENT PROGRESSIF — DEUX CONTENEURS LOCAUX**. Aucun contexte Kubernetes n’est requis et le résultat ne représente pas Argo Rollouts.
+
+Le pipeline indépendant est `ci/Jenkinsfile.chantier-05`. Créer le job Pipeline `Chantier-05-Performance` avec **Pipeline script from SCM**, le checkout de la branche C05 et le script path `ci/Jenkinsfile.chantier-05`. Il utilise le label Jenkins `windows-powershell`, exécute `mvn -B clean verify`, lance l’expérience locale et archive les six fichiers de `docs/reports/chantier-05/`. Le rejet attendu de la variante dégradée est un succès du pipeline si la stable est acceptée, la candidate rejetée et le nettoyage vérifié.
+
+Les mesures réellement observées, décisions horodatées, configuration, CSV et console se trouvent dans `docs/reports/chantier-05/`. Les captures Jenkins sont manuelles; voir `docs/screenshots/chantier-05/README.md`. Aucune provenance d’image C03 n’est nécessaire à cette simulation, et l’image locale créée ne revendique aucun digest de registre.
