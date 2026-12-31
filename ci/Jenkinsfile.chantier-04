@@ -1,0 +1,48 @@
+pipeline {
+    agent { label 'windows-powershell' }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    stages {
+        stage('Checkout du dépôt') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Préparer le JAR local') {
+            steps {
+                echo 'Compilation de l’application qui sera lancée comme processus Windows local.'
+                bat 'mvn -B -DskipTests package'
+            }
+        }
+
+        stage('Simulation GitOps V2 → V3 → rollback V2') {
+            steps {
+                echo 'Exécution de ci/gitops.ps1 en mode Demo (simulation par processus local).'
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\gitops.ps1 -Mode Demo'
+            }
+        }
+
+        stage('Vérifier transitions et état final V2') {
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\verify-gitops-evidence.ps1'
+            }
+        }
+
+        stage('Archiver les preuves C04') {
+            steps {
+                archiveArtifacts artifacts: 'docs/reports/chantier-04/deployment-events.jsonl, docs/reports/chantier-04/execution.log, docs/reports/chantier-04/health-check.json, docs/reports/chantier-04/observed-results.md', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Chantier 04 : simulation GitOps locale terminée. Aucun cluster Kubernetes ou Argo CD n’a été utilisé.'
+        }
+    }
+}
