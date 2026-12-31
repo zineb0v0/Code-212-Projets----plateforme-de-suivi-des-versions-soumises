@@ -7,11 +7,51 @@ foreach ($commandName in @('java', 'mvn', 'docker')) {
     Write-Host "Found $commandName at $((Get-Command $commandName).Source)"
 }
 
-$javaVersionOutput = (& $env:ComSpec /d /c 'java -version 2>&1' | Select-Object -First 1).ToString()
-if ($javaVersionOutput -notmatch 'version "17(?:\.|"|\+)') {
-    throw "Java 17 is required; detected: $javaVersionOutput"
+$pomPath = Join-Path $PSScriptRoot '..\pom.xml'
+[xml] $pom = Get-Content -LiteralPath $pomPath -Raw
+$releaseNode = $pom.SelectSingleNode("//*[local-name()='maven.compiler.release']")
+if (-not $releaseNode -or $releaseNode.InnerText -notmatch '^\d+$') {
+    throw "Could not read maven.compiler.release from $pomPath"
 }
-Write-Host $javaVersionOutput
+$targetJavaMajor = [int] $releaseNode.InnerText
+
+$javaDetails = @(& $env:ComSpec /d /c 'java -XshowSettings:properties -version 2>&1')
+if ($LASTEXITCODE -ne 0) {
+    throw 'Could not inspect the Java runtime selected by PATH'
+}
+$javaVersionLine = $javaDetails | Where-Object { $_ -match 'version "\d+' } | Select-Object -First 1
+$javaVersionMatch = [regex]::Match([string] $javaVersionLine, 'version "(?<major>\d+)(?:\.[^"]*)?"')
+$javaHomeLine = $javaDetails | Where-Object { $_ -match '^\s*java\.home\s*=' } | Select-Object -First 1
+if (-not $javaVersionMatch.Success -or -not $javaHomeLine) {
+    throw "Could not read Java version and java.home from: $javaVersionLine"
+}
+$javaMajor = [int] $javaVersionMatch.Groups['major'].Value
+$javaHome = ([string] $javaHomeLine -replace '^\s*java\.home\s*=\s*', '').Trim()
+if ($javaMajor -lt $targetJavaMajor) {
+    throw "Java $targetJavaMajor or later is required by pom.xml; detected Java $javaMajor ($javaHome)"
+}
+Write-Host "PATH Java: major=$javaMajor home=$javaHome (Maven compiler release=$targetJavaMajor)"
+
+$mavenDetails = @(& $env:ComSpec /d /c 'mvn -version 2>&1')
+if ($LASTEXITCODE -ne 0) {
+    throw 'Could not inspect the Java runtime used by Maven'
+}
+$mavenJavaLine = $mavenDetails | Where-Object { $_ -match '^Java version:' } | Select-Object -First 1
+$mavenJavaMatch = [regex]::Match([string] $mavenJavaLine, '^Java version:\s*(?<major>\d+)(?:\.[^, ]*)?,.*\bruntime:\s*(?<home>.+?)\s*$')
+if (-not $mavenJavaMatch.Success) {
+    throw "Could not parse Maven Java runtime from: $mavenJavaLine"
+}
+$mavenJavaMajor = [int] $mavenJavaMatch.Groups['major'].Value
+$mavenJavaHome = $mavenJavaMatch.Groups['home'].Value.Trim()
+if ($mavenJavaMajor -lt $targetJavaMajor) {
+    throw "Maven must use Java $targetJavaMajor or later; detected Java $mavenJavaMajor ($mavenJavaHome)"
+}
+$normalizedJavaHome = [System.IO.Path]::GetFullPath($javaHome).TrimEnd('\')
+$normalizedMavenJavaHome = [System.IO.Path]::GetFullPath($mavenJavaHome).TrimEnd('\')
+if (-not [string]::Equals($normalizedJavaHome, $normalizedMavenJavaHome, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "PATH Java and Maven use different JDKs: java.home=$normalizedJavaHome; Maven runtime=$normalizedMavenJavaHome"
+}
+Write-Host "Maven Java: major=$mavenJavaMajor home=$mavenJavaHome (same JDK as PATH Java)."
 
 $dockerInfo = & docker info --format '{{.OSType}}/{{.ServerVersion}}'
 if ($LASTEXITCODE -ne 0 -or -not $dockerInfo) {
