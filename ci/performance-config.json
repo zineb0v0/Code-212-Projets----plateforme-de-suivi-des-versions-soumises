@@ -1,0 +1,17 @@
+{
+  "requestCount": 120,
+  "minimumRequests": 120,
+  "concurrency": 6,
+  "observationDurationSeconds": 10,
+  "requestTimeoutSeconds": 3,
+  "maximumP95LatencyMillis": 250,
+  "stable": {
+    "version": "stable",
+    "responseDelayMillis": 0
+  },
+  "degraded": {
+    "version": "degraded",
+    "responseDelayMillis": 350
+  },
+  "thresholdRationale": "Local lab gate for the lightweight /health route: 250 ms is the documented maximum response latency for this exercise. The candidate injects 350 ms into every response so a degraded build crosses the gate with margin; this is not a production SLO."
+}

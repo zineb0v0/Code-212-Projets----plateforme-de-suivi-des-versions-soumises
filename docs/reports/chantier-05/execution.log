@@ -1,0 +1,15 @@
+﻿
+2026-12-31T12:06:54.5880304+01:00 SIMULATION DU DÃ‰PLOIEMENT PROGRESSIF â€” DEUX CONTENEURS LOCAUX.
+2026-12-31T12:06:54.6244446+01:00 One application image; same GET /health workload, request count, concurrency and observation window for both variants.
+2026-12-31T12:06:55.1995508+01:00 Building local image code212-projets-performance:c05-20261231120654-a782b343 from the project Dockerfile.
+2026-12-31T12:06:58.2708702+01:00 Starting isolated container variant=stable delayMs=0
+2026-12-31T12:07:00.0579268+01:00 Load start version=stable requests=120 concurrency=6 observationSeconds=10 endpoint=http://127.0.0.1:57745/health
+2026-12-31T12:07:12.7211393+01:00 RESULT version=stable total=120 success=120 errors=0 errorRate=0,00 % meanMs=23,53 p95Ms=19,39 thresholdMs=250,0 decision=ACCEPTED
+2026-12-31T12:07:12.7256131+01:00 Starting isolated container variant=degraded delayMs=350
+2026-12-31T12:07:14.3746111+01:00 Load start version=degraded requests=120 concurrency=6 observationSeconds=10 endpoint=http://127.0.0.1:57757/health
+2026-12-31T12:07:27.5304609+01:00 RESULT version=degraded total=120 success=120 errors=0 errorRate=0,00 % meanMs=374,38 p95Ms=402,83 thresholdMs=250,0 decision=REJECTED
+2026-12-31T12:07:27.6634085+01:00 STABLE_ACCESSIBLE_AFTER_CANDIDATE_REJECTION status=UP version=stable
+2026-12-31T12:07:27.7051190+01:00 EXPECTED SCENARIO COMPLETE: stable ACCEPTED, degraded REJECTED, stable remains UP.
+2026-12-31T12:07:28.2030401+01:00 CLEANUP removed container=c05-stable-20261231120654-a782b343
+2026-12-31T12:07:28.7878775+01:00 CLEANUP removed container=c05-degraded-20261231120654-a782b343
+2026-12-31T12:07:29.8010634+01:00 CLEANUP removed image=code212-projets-performance:c05-20261231120654-a782b343
