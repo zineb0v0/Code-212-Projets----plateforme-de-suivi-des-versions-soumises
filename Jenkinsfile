@@ -4,6 +4,8 @@ pipeline {
     parameters {
         string(name: 'CANDIDATE_DIGEST', defaultValue: '',
                description: 'Digest to promote. Empty: the image built by this run.')
+        booleanParam(name: 'RUN_GITOPS_LOCAL_SIMULATION', defaultValue: false,
+                     description: 'Run the explicitly local-process GitOps simulation after image checks.')
     }
 
     stages {
@@ -25,14 +27,15 @@ pipeline {
         stage('Check digest') {
             steps { powershell './ci/verify.ps1' }
         }
-        stage('Delivery (placeholder)') {
-            steps { echo 'Promotion allowed' }
+        stage('GitOps local-process simulation') {
+            when { expression { params.RUN_GITOPS_LOCAL_SIMULATION } }
+            steps { powershell './ci/gitops.ps1 -Mode Demo' }
         }
     }
     post {
         always {
             archiveArtifacts allowEmptyArchive: true,
-                             artifacts: 'target/provenance.json, target/bom.json'
+                             artifacts: 'target/provenance.json, target/bom.json, docs/reports/chantier-04/*.jsonl, docs/reports/chantier-04/*.log'
         }
     }
 }
