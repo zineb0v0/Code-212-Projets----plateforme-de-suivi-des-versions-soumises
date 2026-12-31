@@ -1,0 +1,12 @@
+﻿{
+    "observationStart":  "2026-12-24T13:02:22.1482581+00:00",
+    "observationEnd":  "2026-12-31T13:02:22.1482581+00:00",
+    "observationDays":  7,
+    "successfulUniqueRecipeDeployments":  0,
+    "frequency":  0,
+    "unit":  "successful recette deployments per day",
+    "calculation":  "Unique successful deploymentId values with environment=recette and deployment timestamp in [start,end), divided by period days.",
+    "deploymentIds":  [
+
+                      ]
+}

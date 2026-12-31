@@ -1,0 +1,25 @@
+﻿{
+    "runId":  "local-5ff5c93a415d41fcbea3b399edc9ce8a",
+    "phase":  "after",
+    "buildStatus":  "success",
+    "buildId":  "local-5ff5c93a415d41fcbea3b399edc9ce8a",
+    "revision":  "d8e231102a5fdf521da9d90f732d5bc44ec8ef65",
+    "observationStart":  "2026-12-24T13:02:22.1482581+00:00",
+    "observationEnd":  "2026-12-31T13:02:22.1482581+00:00",
+    "observationDays":  7,
+    "eventSchema":  "JSONL with eventId, eventType, revision, buildId, deploymentId, version, environment, timestamp, status, source.",
+    "timestampRule":  "ISO-8601 with offset; observation interval is half-open [start,end).",
+    "excludedLeadTimeVersions":  [
+                                     "V1"
+                                 ],
+    "deploymentFrequencyRule":  "Count distinct successful deploymentId values in environment recette; failed and non-recette events do not count.",
+    "leadTimeRule":  "Deployment timestamp minus commit timestamp, matched by exact revision SHA and the deployment buildId; requires successful build and chronological commit/build/deployment.",
+    "cacheState":  "warm",
+    "cacheStateMeaning":  "warm means the default Windows Maven local repository was non-empty before this run; cold means absent or empty. This is not a cache hit ratio.",
+    "workingTreeDirty":  true,
+    "historicalEventsProvided":  false,
+    "deploymentEventsProvided":  false,
+    "beforeSnapshotProvided":  false,
+    "referenceCsvAvailable":  false,
+    "referenceCsvNote":  "No C06 reference CSV was present in the inspected repository."
+}

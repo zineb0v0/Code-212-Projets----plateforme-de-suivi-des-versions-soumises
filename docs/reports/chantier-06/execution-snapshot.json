@@ -1,0 +1,19 @@
+﻿{
+    "runId":  "local-5ff5c93a415d41fcbea3b399edc9ce8a",
+    "phase":  "after",
+    "executedAt":  "2026-12-31T13:02:22.1482580+00:00",
+    "buildId":  "local-5ff5c93a415d41fcbea3b399edc9ce8a",
+    "buildStatus":  "success",
+    "revision":  "d8e231102a5fdf521da9d90f732d5bc44ec8ef65",
+    "periodStart":  "2026-12-24T13:02:22.1482581+00:00",
+    "periodEnd":  "2026-12-31T13:02:22.1482581+00:00",
+    "periodDays":  7,
+    "commitsObserved":  20,
+    "buildsExecuted":  1,
+    "successfulRecipeDeployments":  0,
+    "eligibleLeadTimeSamples":  0,
+    "averageLeadTimeMinutes":  null,
+    "deploymentFrequencyPerDay":  0,
+    "cacheState":  "warm",
+    "workingTreeDirty":  true
+}

@@ -1,0 +1,91 @@
+pipeline {
+    agent { label 'windows-powershell' }
+
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+    }
+
+    parameters {
+        choice(name: 'C06_PHASE', choices: ['after', 'before'], description: 'Identify this measured pipeline run.')
+        string(name: 'C06_OBSERVATION_DAYS', defaultValue: '7', description: 'Observation window in days when explicit UTC bounds are not set.')
+        string(name: 'C06_PERIOD_START_UTC', defaultValue: '', description: 'Optional ISO-8601 UTC start; set together with end.')
+        string(name: 'C06_PERIOD_END_UTC', defaultValue: '', description: 'Optional ISO-8601 UTC end; set together with start.')
+        string(name: 'C06_HISTORICAL_EVENTS_PATH', defaultValue: '', description: 'Optional path in the workspace to validated historical JSONL events.')
+        string(name: 'C06_DEPLOYMENT_EVENTS_PATH', defaultValue: '', description: 'Optional path in the workspace to real deployment JSONL events.')
+        string(name: 'C06_BEFORE_SNAPSHOT_PATH', defaultValue: '', description: 'Optional path to the archived before-run execution-snapshot.json for an after run.')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Vérifier l’environnement') {
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\verify-delivery-metrics-environment.ps1'
+            }
+        }
+
+        stage('Initialiser la mesure') {
+            steps {
+                script {
+                    withEnv([
+                        "C06_PHASE=${params.C06_PHASE}",
+                        "C06_OBSERVATION_DAYS=${params.C06_OBSERVATION_DAYS}",
+                        "C06_PERIOD_START_UTC=${params.C06_PERIOD_START_UTC}",
+                        "C06_PERIOD_END_UTC=${params.C06_PERIOD_END_UTC}",
+                        "C06_HISTORICAL_EVENTS_PATH=${params.C06_HISTORICAL_EVENTS_PATH}",
+                        "C06_DEPLOYMENT_EVENTS_PATH=${params.C06_DEPLOYMENT_EVENTS_PATH}",
+                        "C06_BEFORE_SNAPSHOT_PATH=${params.C06_BEFORE_SNAPSHOT_PATH}"
+                    ]) {
+                        bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\measure-delivery-metrics.ps1 -Mode Start'
+                    }
+                }
+            }
+        }
+
+        stage('Construire et exécuter les tests') {
+            steps {
+                script {
+                    int buildExitCode = bat(returnStatus: true, script: 'mvn -B clean verify')
+                    env.C06_BUILD_STATUS = buildExitCode == 0 ? 'success' : 'failure'
+                    echo "Maven exit code=${buildExitCode}; recorded build status=${env.C06_BUILD_STATUS}"
+                }
+            }
+        }
+
+        stage('Tester le calculateur Delivery Metrics') {
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\tests\\Test-DeliveryMetrics.ps1'
+            }
+        }
+
+        stage('Collecter les événements et calculer les métriques') {
+            steps {
+                bat 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File ci\\measure-delivery-metrics.ps1 -Mode Finish -BuildStatus "%C06_BUILD_STATUS%"'
+            }
+        }
+
+        stage('Vérifier le résultat du build') {
+            steps {
+                script {
+                    if (env.C06_BUILD_STATUS != 'success') {
+                        error('mvn -B clean verify failed; metrics were still recorded with the observed failure status.')
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            archiveArtifacts allowEmptyArchive: true,
+                artifacts: 'docs/reports/chantier-06/delivery-events.jsonl, docs/reports/chantier-06/lead-time-results.csv, docs/reports/chantier-06/deployment-frequency.json, docs/reports/chantier-06/before-after-comparison.csv, docs/reports/chantier-06/metrics-summary.json, docs/reports/chantier-06/observed-results.md, docs/reports/chantier-06/execution.log, docs/reports/chantier-06/configuration.json, docs/reports/chantier-06/execution-snapshot.json, docs/reports/chantier-06/run-context.json',
+                fingerprint: true
+            echo 'Chantier 06 counts only evidenced deliveries; a successful Maven build is not a successful recette deployment.'
+        }
+    }
+}

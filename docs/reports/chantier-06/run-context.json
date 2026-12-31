@@ -1,0 +1,15 @@
+﻿{
+    "runId":  "local-5ff5c93a415d41fcbea3b399edc9ce8a",
+    "phase":  "after",
+    "buildId":  "local-5ff5c93a415d41fcbea3b399edc9ce8a",
+    "revision":  "d8e231102a5fdf521da9d90f732d5bc44ec8ef65",
+    "startedAt":  "2026-12-31T13:01:16.4512911+00:00",
+    "periodStart":  "2026-12-24T13:01:16.1372792+00:00",
+    "periodEnd":  "",
+    "periodDays":  7,
+    "cacheState":  "warm",
+    "workingTreeDirty":  true,
+    "historicalEventsPath":  "",
+    "deploymentEventsPath":  "",
+    "beforeSnapshotPath":  ""
+}

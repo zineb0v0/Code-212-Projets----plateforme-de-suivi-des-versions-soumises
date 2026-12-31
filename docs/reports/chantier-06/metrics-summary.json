@@ -1,0 +1,19 @@
+﻿{
+    "generatedAt":  "2026-12-31T13:02:22.1482580+00:00",
+    "runId":  "local-5ff5c93a415d41fcbea3b399edc9ce8a",
+    "phase":  "after",
+    "buildStatus":  "success",
+    "observationStart":  "2026-12-24T13:02:22.1482581+00:00",
+    "observationEnd":  "2026-12-31T13:02:22.1482581+00:00",
+    "observationDays":  7,
+    "commitsObserved":  20,
+    "buildsExecuted":  1,
+    "successfulRecipeDeployments":  0,
+    "eligibleLeadTimeSamples":  0,
+    "averageLeadTimeMinutes":  null,
+    "deploymentFrequencyPerDay":  0,
+    "cacheState":  "warm",
+    "beforeComparisonStatus":  "NOT_AVAILABLE",
+    "referenceCsvAvailable":  false,
+    "actualRecipeDeploymentEventsProvided":  false
+}

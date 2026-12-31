@@ -1,0 +1,3 @@
+﻿"phase","observationStart","observationEnd","executedAt","commitsObserved","buildsExecuted","successfulRecipeDeployments","eligibleLeadTimeSamples","averageLeadTimeMinutes","deploymentFrequencyPerDay","cacheState","resultStatus"
+"before","","","","","","","","","","not recorded","NOT_AVAILABLE"
+"after","2026-12-24T13:02:22.1482581+00:00","2026-12-31T13:02:22.1482581+00:00","2026-12-31T13:02:22.1482580+00:00","20","1","0","0",,"0","warm","OBSERVED"
